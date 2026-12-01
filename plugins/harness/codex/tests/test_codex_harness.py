@@ -520,8 +520,10 @@ async def test_actual_zip_manifest_registration_and_host_call(
     tmp_path,
 ):
     plugin_id = "qwenpaw-harness-codex"
-    archive = Path(__file__).resolve().parents[4] / (
-        f"dist/plugins/harness/{plugin_id}/{plugin_id}-1.0.0.zip"
+    plugin_root = Path(__file__).resolve().parents[1]
+    version = json.loads((plugin_root / "plugin.json").read_text())["version"]
+    archive = plugin_root.parents[2] / (
+        f"dist/plugins/harness/{plugin_id}/{plugin_id}-{version}.zip"
     )
     assert (
         archive.is_file()
@@ -532,6 +534,7 @@ async def test_actual_zip_manifest_registration_and_host_call(
     manifest = json.loads((source / "plugin.json").read_text())
     assert (
         manifest["id"] == plugin_id
+        and manifest["version"] == version
         and manifest["entry"]["backend"] == "main.py"
     )
     assert (source / manifest["entry"]["frontend"]).is_file()
